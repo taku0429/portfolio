@@ -28,6 +28,7 @@
 ## 3. ER（テキストERD）
 
 * `users` 1 ─ N `posts`
+* `users` 1 ─ N `works`
 * `posts` 1 ─ N `comments`
 * `posts` N ─ N `tags`（中間: `post_tags`）
 * `users` 1 ─ N `post_revisions`（任意）
@@ -43,6 +44,7 @@
 | ------------------ | ----------------- |
 | `users`            | 管理者/執筆者アカウント      |
 | `posts`            | ブログ記事（Markdown保存） |
+| `works`            | 実績（Markdown保存）       |
 | `post_revisions`   | 記事の履歴（任意だが強い）     |
 | `comments`         | コメント（モデレーション対応）   |
 | `tags`             | タグマスタ             |
@@ -108,7 +110,35 @@
 
 ---
 
-### 5.3 `post_revisions`（任意・おすすめ）
+### 5.3 `works`
+
+実績（案件獲得の主戦場）。構造は `posts` とほぼ同じでOK。
+
+| カラム            |             型 | NULL | 制約/備考                      |
+| -------------- | ------------: | :--: | -------------------------- |
+| `id`           |        bigint |  NO  | PK                         |
+| `author_id`    |        bigint |  NO  | FK → `users.id`            |
+| `title`        |  varchar(200) |  NO  |                            |
+| `slug`         |  varchar(200) |  NO  | UNIQUE（URL用）               |
+| `summary`      |  varchar(500) |  YES | 一覧用の短文                     |
+| `content_md`   | text/longtext |  NO  | Markdown本文                 |
+| `content_html` | text/longtext |  YES | 変換後HTMLキャッシュ（任意）           |
+| `status`       |   varchar(20) |  NO  | `draft/published/archived` |
+| `published_at` |      datetime |  YES | 公開日時                       |
+| `created_at`   |      datetime |  NO  |                            |
+| `updated_at`   |      datetime |  NO  |                            |
+| `deleted_at`   |      datetime |  YES | ソフトデリート                    |
+
+**推奨INDEX**
+
+* `UNIQUE(slug)`
+* `INDEX(status, published_at)`
+* `INDEX(author_id, created_at)`
+* `INDEX(deleted_at)`
+
+---
+
+### 5.4 `post_revisions`（任意・おすすめ）
 
 記事の編集履歴（事故防止・巻き戻し・差分比較）
 
@@ -127,7 +157,7 @@
 
 ---
 
-### 5.4 `comments`
+### 5.5 `comments`
 
 コメント投稿（公開/非公開/スパム/削除などの状態管理）
 
@@ -156,7 +186,7 @@
 
 ---
 
-### 5.5 `tags`
+### 5.6 `tags`
 
 タグマスタ（記事の分類に使う）
 
@@ -174,7 +204,7 @@
 
 ---
 
-### 5.6 `post_tags`（中間）
+### 5.7 `post_tags`（中間）
 
 | カラム          |        型 | NULL | 制約/備考           |
 | ------------ | -------: | :--: | --------------- |
@@ -192,7 +222,7 @@
 
 ---
 
-### 5.7 `site_pages`
+### 5.8 `site_pages`
 
 固定ページ（プロフィール・利用規約・プライバシーポリシー等もここで統一可能）
 
@@ -215,7 +245,7 @@
 
 ---
 
-### 5.8 `contact_messages`
+### 5.9 `contact_messages`
 
 お問い合わせフォーム保存（管理画面で確認）
 
@@ -238,7 +268,7 @@
 
 ---
 
-### 5.9 `media_assets`（任意）
+### 5.10 `media_assets`（任意）
 
 画像アップロード・OGP画像・記事カバー画像などに使う
 

@@ -1,7 +1,3 @@
-以下は、そのまま **Cursor の docs に貼れる UI設計書（Markdown）**です。最後に **画面イメージ（PNG）**も添付します。
-
----
-
 # ポートフォリオサイト UI設計書（Blog中心 + Profile + Contact + 自作CMS）
 
 ## 1. ゴール
@@ -16,11 +12,12 @@
 ## 2. サイトマップ（IA）
 
 * `/` : Home（ブログの入口）
-* `/blog` : ブログ一覧（カテゴリ/タグ/検索）
+* `/blog` : ブログ一覧（タグ/検索などは任意）
 * `/blog/[slug]` : 記事詳細（Markdown表示 + コメント）
+* `/blog/tag/[tag]` : タグ別一覧（任意：MVPに入れるなら）
 * `/works` : 実績一覧（案件向けに最重要）
-* `/works/[id]` : 実績詳細（課題→提案→成果→技術→スクショ）
-* `/about` : プロフィール（できること・得意領域・経歴）
+* `/works/[slug]` : 実績詳細（課題→提案→成果→技術→スクショ）
+* `/profile` : プロフィール（できること・得意領域・経歴）
 * `/contact` : お問い合わせ（フォーム）
 * `/privacy` : プライバシーポリシー
 * `/admin` : 管理（ログイン必須）
@@ -37,7 +34,7 @@
 ### 3.1 ヘッダー（PC）
 
 * 左：ロゴ（サイト名）
-* 右：`Blog / Works / About / Contact`
+* 右：`Blog / Works / Profile / Contact`
 * 強調ボタン：`無料相談` or `依頼する`（Contactへ）
 
 ### 3.2 ヘッダー（SP）
@@ -47,7 +44,7 @@
 
 ### 3.3 フッター（共通）
 
-* Links：Blog / Works / About / Contact / Privacy
+* Links：Blog / Works / Profile / Contact / Privacy
 * SNS：X / GitHub（任意）
 * コピーライト
 
@@ -93,7 +90,7 @@
 3. **Works teaser（実績）**
 
    * 3〜6件：サムネ/タイトル/担当/技術/成果
-4. **About teaser**
+4. **Profile teaser**
 
    * 短い自己紹介 + 得意領域（3つ箇条書き）
 5. **Footer**
@@ -159,7 +156,7 @@
 
 ---
 
-## 5.5 Works詳細（/works/[id]）
+## 5.5 Works詳細（/works/[slug]）
 
 **テンプレ構成**
 
@@ -173,7 +170,7 @@
 
 ---
 
-## 5.6 About（/about）
+## 5.6 Profile（/profile）
 
 * 顔写真（任意）/ 名前 / 肩書き（例：Web制作 / Next.js）
 * できること（3〜5個）

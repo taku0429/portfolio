@@ -7,7 +7,8 @@
 ### 1.1 目的
 
 * 公開ブログ（記事一覧・詳細・検索）を提供
-* 自作CMS（記事CRUD、カテゴリ/タグ、画像アップロード、コメント管理）を提供
+* 実績（Works）の公開（一覧・詳細）を提供
+* 自作CMS（記事/実績CRUD、タグ（カテゴリは任意）、コメント管理）を提供
 * お問い合わせフォーム送信を提供
 * コメント投稿（公開側）を提供（スパム対策込み）
 
@@ -186,6 +187,20 @@ meta例:
 | status    | enum (`new`, `in_progress`, `done`, `spam`) |
 | createdAt | string                                      |
 
+### 4.7 Work（実績）
+
+| フィールド                 | 型             | 説明                                 |
+| --------------------- | ------------- | ---------------------------------- |
+| id                    | string (uuid) | 実績ID                               |
+| slug                  | string        | URL用（ユニーク）                         |
+| title                 | string        | タイトル                               |
+| summary               | string        | 一覧用の要約                             |
+| contentMd             | string        | Markdown本文（DB保存）                   |
+| contentHtml           | string        | 表示用HTML（APIで生成して返す）                |
+| status                | enum          | `draft` / `published` / `archived` |
+| publishedAt           | string?       | 公開日時                               |
+| createdAt / updatedAt | string        | 作成/更新                              |
+
 ---
 
 ## 5. 公開API（Public）
@@ -251,15 +266,28 @@ meta例:
 }
 ```
 
-### 5.3 カテゴリ一覧
+### 5.3 実績一覧取得
+
+`GET /api/v1/works`
+
+**Notes**
+
+* public は `published` のみ返す
+* ページネーション/並び順は posts と同様に揃えるのが推奨
+
+### 5.4 実績詳細取得（Markdown+HTML）
+
+`GET /api/v1/works/:slug`
+
+### 5.5 カテゴリ一覧（任意）
 
 `GET /api/v1/categories`
 
-### 5.4 タグ一覧
+### 5.6 タグ一覧
 
 `GET /api/v1/tags`
 
-### 5.5 コメント一覧（承認済みのみ）
+### 5.7 コメント一覧（承認済みのみ）
 
 `GET /api/v1/posts/:postId/comments`
 
@@ -280,7 +308,7 @@ meta例:
 }
 ```
 
-### 5.6 コメント投稿（スパム対策）
+### 5.8 コメント投稿（スパム対策）
 
 `POST /api/v1/posts/:postId/comments`
 
@@ -313,7 +341,7 @@ meta例:
 }
 ```
 
-### 5.7 お問い合わせ送信
+### 5.9 お問い合わせ送信
 
 `POST /api/v1/contact`
 
@@ -444,14 +472,24 @@ meta例:
 
 ---
 
-### 6.4 カテゴリCRUD
+### 6.4 実績CRUD
+
+* `POST /api/v1/admin/works`
+* `GET /api/v1/admin/works`
+* `GET /api/v1/admin/works/:id`
+* `PATCH /api/v1/admin/works/:id`
+* `DELETE /api/v1/admin/works/:id`
+
+---
+
+### 6.5 カテゴリCRUD（任意）
 
 * `POST /api/v1/admin/categories`
 * `GET /api/v1/admin/categories`
 * `PATCH /api/v1/admin/categories/:id`
 * `DELETE /api/v1/admin/categories/:id`
 
-### 6.5 タグCRUD
+### 6.6 タグCRUD
 
 * `POST /api/v1/admin/tags`
 * `GET /api/v1/admin/tags`
@@ -460,33 +498,33 @@ meta例:
 
 ---
 
-### 6.6 コメント管理
+### 6.7 コメント管理
 
-#### 6.6.1 コメント一覧（pending含む）
+#### 6.7.1 コメント一覧（pending含む）
 
 `GET /api/v1/admin/comments?status=pending&page=1&perPage=20`
 
-#### 6.6.2 コメント承認
+#### 6.7.2 コメント承認
 
 `POST /api/v1/admin/comments/:id/approve`
 
-#### 6.6.3 コメント却下
+#### 6.7.3 コメント却下
 
 `POST /api/v1/admin/comments/:id/reject`
 
-#### 6.6.4 コメントをスパム扱い
+#### 6.7.4 コメントをスパム扱い
 
 `POST /api/v1/admin/comments/:id/spam`
 
-#### 6.6.5 コメント削除
+#### 6.7.5 コメント削除
 
 `DELETE /api/v1/admin/comments/:id`
 
 ---
 
-### 6.7 メディア（画像）アップロード
+### 6.8 メディア（画像）アップロード（任意）
 
-#### 6.7.1 署名付きURL発行（推奨：S3/R2等）
+#### 6.8.1 署名付きURL発行（推奨：S3/R2等）
 
 `POST /api/v1/admin/media/presign`
 
@@ -514,17 +552,17 @@ meta例:
 }
 ```
 
-#### 6.7.2 メディア一覧
+#### 6.8.2 メディア一覧
 
 `GET /api/v1/admin/media?page=1&perPage=30`
 
-#### 6.7.3 メディア削除
+#### 6.8.3 メディア削除
 
 `DELETE /api/v1/admin/media/:id`
 
 ---
 
-### 6.8 お問い合わせ管理
+### 6.9 お問い合わせ管理
 
 * `GET /api/v1/admin/contacts?status=new`
 * `PATCH /api/v1/admin/contacts/:id`（status更新、メモ追加など）
@@ -536,9 +574,10 @@ meta例:
 
 * public投稿系（コメント/問い合わせ）は必ず：
 
-  * CAPTCHA
+  * honeypot（hidden項目）
   * レート制限（IP単位 + 指紋）
   * NGワード/リンク数制限
+  * CAPTCHA（任意：スパムが増えたら導入）
 * 管理APIは必ず：
 
   * JWTの短命化（例15分）
